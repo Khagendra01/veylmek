@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A glove for AI hands | Veylmek</title>
+<style>
+*{box-sizing:border-box}
+:root{--orange:#ed5728;--ink:#20211f;--paper:#f5f5f1;--muted:#737570;--line:#d9dad4}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:Arial,Helvetica,sans-serif;-webkit-font-smoothing:antialiased}
+button,input{font:inherit}
+button{cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid #ed572880;outline-offset:5px}
+button{transition:background .2s,color .2s,transform .2s}
+button:active{transform:scale(.97)}
+svg{display:block}
+.mono{font-family:"Courier New",monospace;font-size:11px;letter-spacing:1.3px;text-transform:uppercase}
+header{height:83px;display:flex;align-items:center;justify-content:space-between;margin:0 5.5%;border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;font-size:25px;font-weight:700;letter-spacing:-1.4px}
+nav{display:flex;align-items:center;gap:31px}
+nav button{background:none;border:0;padding:9px 0;font-size:14px}
+nav button:hover{color:var(--orange)}
+nav .outlined{border:1px solid #c8c9c3;border-radius:24px;padding:12px 19px;display:flex;align-items:center;gap:14px}
+nav .outlined:hover{background:#fff}
+main{max-width:1600px;margin:auto}
+.hero{display:grid;grid-template-columns:44% 56%;align-items:center;min-height:calc(100svh - 168px);padding:0 5.5%;position:relative}
+.copy{position:relative;z-index:3;padding:48px 0 56px;pointer-events:none}
+.copy>*{pointer-events:auto}
+.eyebrow{display:flex;align-items:center;gap:10px;color:#62655e;font-size:10.5px;letter-spacing:1.6px}
+.dot{width:7px;height:7px;background:var(--orange);border-radius:50%;display:inline-block;box-shadow:0 0 0 4px #ed572813}
+h1{font-weight:500;letter-spacing:-.078em;font-size:clamp(55px,7.2vw,112px);line-height:.985;margin:27px 0 24px;white-space:nowrap}
+h1 span{color:var(--orange)}
+.description{font-size:clamp(16px,1.35vw,21px);color:#656761;line-height:1.55;max-width:390px;margin:0 0 35px;letter-spacing:-.35px}
+.switcher{display:inline-flex;background:#e8e9e3;padding:5px;border-radius:13px;gap:3px;max-width:100%}
+.switcher button{display:flex;align-items:center;justify-content:center;gap:9px;border:none;background:transparent;color:#74766f;border-radius:9px;padding:13px 17px;font-size:14px;white-space:nowrap;font-weight:500}
+.switcher button[aria-pressed=true]{background:white;color:var(--ink);box-shadow:0 2px 5px #16171210,0 1px 1px #00000008}
+.switcher button[aria-pressed=true] svg{color:var(--orange)}
+.switcher button:hover{color:var(--ink)}
+.actions{display:flex;gap:20px;align-items:center;margin-top:24px}
+.primary{border:none;background:var(--orange);color:white;padding:17px 24px;border-radius:30px;font-size:15px;display:flex;gap:12px;align-items:center;font-weight:600;box-shadow:0 5px 12px #ed572817}
+.primary:hover{background:#d8471b}
+.textbtn{background:none;border:0;font-size:14px;display:flex;align-items:center;gap:8px;color:#63655e;padding:12px 0}
+.textbtn:hover{color:var(--orange)}
+.stage{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;height:clamp(510px,calc(100svh - 180px),850px);isolation:isolate;user-select:none}
+.stage:before{content:"";position:absolute;width:105%;aspect-ratio:1;background:radial-gradient(ellipse,#e3e4de 2%,#efefea 49%,transparent 70%);z-index:-2}
+.stage:after{content:"";position:absolute;width:97%;height:88%;background:radial-gradient(#b1b3ac .7px,transparent .9px) center/18px 18px;mask-image:radial-gradient(ellipse,#0006,transparent 72%);z-index:-1}
+#model{width:112%;height:100%;position:absolute;overflow:visible;touch-action:pan-y;cursor:grab}
+#model:active{cursor:grabbing}
+.stage .index{position:absolute;top:30px;right:0;display:flex;align-items:center;gap:9px;color:#777a72;font-size:10px;letter-spacing:1px}
+.index b{font-weight:400;color:var(--orange)}
+.stageTools{position:absolute;right:0;bottom:26px;display:flex;gap:8px}
+.circle{border:1px solid #d3d5ce;border-radius:50%;background:#f5f5f1d9;width:40px;height:40px;display:grid;place-items:center}
+.circle:hover{background:white;border-color:#aeb0a9}
+.circle.active{background:var(--ink);color:white;border-color:var(--ink)}
+.hint{position:absolute;bottom:38px;left:49%;transform:translateX(-50%);color:#83857e;white-space:nowrap;font-size:11px;display:flex;align-items:center;gap:7px}
+.timeline{margin:0 5.5%;min-height:85px;border-top:1px solid var(--line);display:grid;grid-template-columns:auto auto 1fr auto auto;gap:24px;align-items:center}
+.timeline .play{background:var(--ink);color:white;border:none}
+.timeline .play:hover{background:var(--orange)}
+.timeline label{font-size:13px;white-space:nowrap}
+.timeline .mono{font-size:10px;color:#70736b}
+.track{display:flex;align-items:center;width:100%}
+input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:4px;background:linear-gradient(to right,var(--orange) var(--pct,0%),#d7d9d2 var(--pct,0%));border-radius:9px;margin:0;cursor:pointer;accent-color:var(--orange)}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:15px;height:15px;border-radius:50%;background:white;border:4px solid var(--orange);box-shadow:0 1px 4px #0002}
+input[type=range]::-moz-range-thumb{width:9px;height:9px;border-radius:50%;background:white;border:4px solid var(--orange)}
+#percent{font-variant-numeric:tabular-nums;text-align:right;min-width:47px;font-size:13px}
+#technical{padding:85px 5.5%;border-top:1px solid var(--line);background:#eeefe9}
+.sectiontitle{font-size:clamp(36px,4vw,64px);font-weight:500;letter-spacing:-.06em;margin:18px 0 45px}
+.features{display:grid;grid-template-columns:repeat(3,1fr);gap:36px}
+.feature{border-top:1px solid #cbcdc5;padding-top:22px}
+.feature .mono{color:var(--orange)}
+.feature h3{font-size:23px;font-weight:500;letter-spacing:-.7px;margin:25px 0 12px}
+.feature p{color:#666961;line-height:1.6;font-size:15px;max-width:365px}
+footer{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:25px 5.5%;color:#767970;font-size:12px}
+dialog{border:1px solid var(--line);background:var(--paper);color:var(--ink);padding:33px;max-width:min(480px,90vw);border-radius:22px;box-shadow:0 25px 100px #0002}
+dialog::backdrop{background:#22252266;backdrop-filter:blur(4px)}
+dialog .circle{position:absolute;right:20px;top:20px}
+dialog h2{font-size:32px;letter-spacing:-1.3px;font-weight:500}
+dialog p{color:#656761;line-height:1.6}
+dialog .mono{color:var(--orange)}
+#assembly{transform-origin:320px 350px}
+#art{transition:opacity .22s}
+#labels{transition:opacity .3s}
+@media(max-width:1050px){
+.switcher button{padding:12px 11px;font-size:13px;gap:6px}
+.description{max-width:330px}
+.hero{grid-template-columns:45% 55%}
+.hint{left:40%}
+}
+@media(max-width:760px){
+header{height:66px;margin:0 6%}
+.logo{font-size:22px}
+nav{gap:16px}
+nav button{font-size:12px}
+nav .outlined{padding:9px 13px;gap:7px}
+.hero{display:flex;flex-direction:column;padding:0 6%;align-items:stretch;min-height:0}
+.copy{padding:35px 0 0;display:flex;flex-direction:column;align-items:flex-start}
+h1{font-size:clamp(49px,10vw,75px);margin:18px 0 14px;white-space:normal}
+h1 br{display:none}
+h1 .space{display:inline}
+.description{font-size:15px;max-width:470px;margin-bottom:21px}
+.switcher{align-self:stretch;max-width:410px;display:grid;grid-template-columns:1fr 1fr}
+.switcher button{padding:11px 6px;font-size:13px}
+.actions{order:5;position:absolute;top:calc(100% + min(112vw,520px) + 5px);left:0;margin:0;gap:22px}
+.primary{padding:14px 19px;font-size:14px}
+.stage{height:min(112vw,520px);margin-bottom:66px}
+#model{width:105%}
+.stage .index{top:19px;font-size:9px}
+.hint{left:0;transform:none;bottom:17px}
+.stageTools{bottom:8px}
+.timeline{margin:0 6%;grid-template-columns:auto 1fr auto;gap:15px;min-height:70px}
+.timeline label,.timeline .mono{display:none}
+.features{grid-template-columns:1fr;gap:27px}
+#technical{padding:55px 6%}
+footer{flex-wrap:wrap}
+}
+@media(min-width:761px){h1 .space{display:none}}
+@media(max-width:400px){nav button:first-child{display:none}.switcher button{font-size:12px}.switcher svg{width:18px}.actions{gap:15px}}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">
+<svg width="34" height="34" viewBox="0 0 36 36" fill="none" stroke="#ed5728" stroke-width="3.5" stroke-linecap="round">
+<path d="M3 13V23M10 7V27M17 3V30M24 6V25Q24 32 17 33M31 12V24"/>
+</svg>
+Veylmek
+</div>
+<nav>
+<button id="how">How it works</button>
+<button class="outlined" id="about">Project info <svg width="13" height="13" viewBox="0 0 16 16" stroke="currentColor" fill="none" stroke-width="1.5"><path d="M3 13L13 3M3 3H13V13"/></svg></button>
+</nav>
+</header>
+<main>
+<section class="hero">
+<div class="copy">
+<div class="eyebrow mono"><i class="dot"></i> Interactive concept</div>
+<h1>A glove for<br><span class="space"> </span>AI hands<span>.</span></h1>
+<p class="description">A flexible tactile skin that gives robotic hands a sense of touch, from simple grippers to five-finger hands.</p>
+<div class="switcher" role="group" aria-label="Choose robotic hand">
+<button id="handBtn" aria-pressed="true">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="M7 12V5a1.5 1.5 0 0 1 3 0v6-8a1.5 1.5 0 0 1 3 0v8-7a1.5 1.5 0 0 1 3 0v8-5a1.5 1.5 0 0 1 3 0v9a6 6 0 0 1-6 6h-1a7 7 0 0 1-6-3l-4-6a1.55 1.55 0 0 1 2.4-2L7 14Z"/></svg>
+Five-finger hand
+</button>
+<button id="gripBtn" aria-pressed="false">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M3 3h4v9h10V3h4v10l-4 4H7l-4-4Z"/><path d="M9 17v4h6v-4M4 7h3M17 7h3"/></svg>
+Two-finger gripper
+</button>
+</div>
+<div class="actions">
+<button class="primary" id="fit"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9a7 7 0 1 1 1 5M3 4v5h5"/></svg><span id="fitText">Replay fitting</span></button>
+<button class="textbtn" id="remove">Remove glove <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M13 8H3m5-5L3 8l5 5"/></svg></button>
+</div>
+</div>
+<div class="stage">
+<div class="index mono"><b id="modelNo">01</b> / <span id="modelName">Dexterous hand</span></div>
+<svg id="model" viewBox="0 0 640 700" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Animated conceptual robotic hand and orange tactile glove">
+<defs>
+<linearGradient id="metal" x1="0" x2="1" y1=".1" y2=".18"><stop stop-color="#676d70"/><stop offset=".075" stop-color="#c6cccb"/><stop offset=".21" stop-color="#f9faf7"/><stop offset=".47" stop-color="#d3d8d6"/><stop offset=".76" stop-color="#a4aaa8"/><stop offset=".91" stop-color="#727978"/><stop offset="1" stop-color="#444b4b"/></linearGradient>
+<linearGradient id="white" x1="0" y1="0" x2=".9" y2=".7"><stop stop-color="#fff"/><stop offset=".5" stop-color="#e4e7e4"/><stop offset="1" stop-color="#a2a8a6"/></linearGradient>
+<linearGradient id="dark"><stop stop-color="#151a1b"/><stop offset=".17" stop-color="#495052"/><stop offset=".42" stop-color="#363b3d"/><stop offset=".76" stop-color="#222829"/><stop offset="1" stop-color="#101415"/></linearGradient>
+<linearGradient id="edge"><stop stop-color="#99a19e"/><stop offset=".5" stop-color="#373e3e"/><stop offset="1" stop-color="#121818"/></linearGradient>
+<radialGradient id="joint" cx=".32" cy=".25" r=".8"><stop stop-color="#6e7776"/><stop offset=".5" stop-color="#303737"/><stop offset="1" stop-color="#101414"/></radialGradient>
+<radialGradient id="bolt" cx=".3" cy=".2" r=".9"><stop stop-color="#fff"/><stop offset=".5" stop-color="#a4aba8"/><stop offset="1" stop-color="#464c4c"/></radialGradient>
+<linearGradient id="skin" x1="0" y1=".2" x2="1" y2=".3"><stop stop-color="#a3320b" stop-opacity=".87"/><stop offset=".12" stop-color="#ff652e" stop-opacity=".79"/><stop offset=".3" stop-color="#ff8854" stop-opacity=".57"/><stop offset=".64" stop-color="#ff5d20" stop-opacity=".65"/><stop offset=".88" stop-color="#ed460d" stop-opacity=".8"/><stop offset="1" stop-color="#a5310d" stop-opacity=".91"/></linearGradient>
+<linearGradient id="pad" x1=".15" y1="0" x2=".8" y2="1"><stop stop-color="#ff9b64"/><stop offset=".45" stop-color="#f7672f"/><stop offset="1" stop-color="#b53913"/></linearGradient>
+<linearGradient id="rim"><stop stop-color="#bc380c"/><stop offset=".22" stop-color="#ffb28b"/><stop offset=".56" stop-color="#ff682b"/><stop offset="1" stop-color="#bd350f"/></linearGradient>
+<pattern id="mesh" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 0L6 6M6 0L0 6" stroke="#ffdbbf" stroke-width=".45" opacity=".55"/><circle cx="3" cy="3" r=".8" fill="#fff2d9" opacity=".65"/></pattern>
+<pattern id="cells" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="4" cy="4" r="2.1" fill="#9f2e0d" opacity=".45"/><circle cx="3.8" cy="3.6" r="1.55" fill="#ffb083"/><circle cx="3.7" cy="3.1" r=".7" fill="#fff1db"/></pattern>
+<pattern id="ribs" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 0H5" stroke="#0f1415" stroke-width="2"/><path d="M0 2H5" stroke="#c2ccca" opacity=".3" stroke-width=".8"/></pattern>
+<pattern id="cuffLines" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 0V5" stroke="#7f2408" opacity=".55" stroke-width="1.6"/><path d="M2 0V5" stroke="#ffc198" opacity=".6" stroke-width=".6"/></pattern>
+<filter id="shadow" x="-40%" y="-30%" width="190%" height="180%"><feDropShadow dx="8" dy="14" stdDeviation="12" flood-color="#242824" flood-opacity=".16"/></filter>
+<filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="3"/></filter>
+<radialGradient id="ground"><stop stop-color="#343833" stop-opacity=".18"/><stop offset="1" stop-color="#343833" stop-opacity="0"/></radialGradient>
+</defs>
+<g fill="none" stroke="#c6c9c0" stroke-width=".8" opacity=".75">
+<circle cx="319" cy="346" r="265" stroke-dasharray="2 7"/>
+<circle cx="319" cy="346" r="232" opacity=".55"/>
+<path d="M42 346h18m518 0h18M319 70v18m0 517v18"/>
+<path d="M65 122h12m-6-6v12M560 122h12m-6-6v12M65 565h12m-6-6v12M560 565h12m-6-6v12"/>
+</g>
+<ellipse cx="330" cy="644" rx="170" ry="25" fill="url(#ground)"/>
+<g id="art"><g id="assembly"></g></g>
+<g id="labels" font-family="monospace" font-size="10.5" letter-spacing="1.1" fill="#64665f"></g>
+</svg>
+<div class="hint"><svg width="17" height="14" viewBox="0 0 19 14" fill="none" stroke="currentColor" stroke-linecap="round"><path d="M1 7H18M5 3L1 7l4 4m9-8 4 4-4 4"/></svg> Drag to tilt</div>
+<div class="stageTools">
+<button class="circle active" id="labelToggle" aria-label="Toggle component labels" title="Toggle labels" aria-pressed="true"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4"><circle cx="6" cy="14" r="3"/><path d="M8 12l7-7h4M12 9h7"/></svg></button>
+<button class="circle" id="reset" aria-label="Reset view" title="Reset view"><svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 7V3h4m6 0h4v4m0 6v4h-4M7 17H3v-4"/><circle cx="10" cy="10" r="2.5"/></svg></button>
+</div>
+</div>
+</section>
+<section class="timeline" aria-label="Glove fitting controls">
+<button class="circle play" id="play" aria-label="Pause fitting"></button>
+<label for="progress">Bare hardware</label>
+<div class="track"><input type="range" min="0" max="1000" value="0" id="progress" aria-label="Glove fitting progress"></div>
+<label for="progress">Glove fitted</label>
+<div id="percent" class="mono">0%</div>
+</section>
+<section id="technical">
+<div class="eyebrow mono"><i class="dot"></i> The concept</div>
+<h2 class="sectiontitle">How the glove would work.</h2>
+<div class="features">
+<article class="feature"><div class="mono">01 / Skin</div><h3>Fit the hand.</h3><p>Flexible sensor sleeves wrap around individual fingers. A modular palm layer extends coverage to a full robotic hand.</p></article>
+<article class="feature"><div class="mono">02 / Sensing</div><h3>Feel the contact.</h3><p>Arrays of tactile sensors would measure pressure and changes in contact as the robot handles an object.</p></article>
+<article class="feature"><div class="mono">03 / Feedback</div><h3>Adapt the grip.</h3><p>A local controller could use those signals to adjust grip within supported limits while the robot's existing AI manages the task.</p></article>
+</div>
+</section>
+</main>
+<footer><span>VEYLMEK &nbsp; / &nbsp; Concept 01</span><span>Interactive design visualization · No measured sensor data</span></footer>
+<dialog id="details">
+<button class="circle" id="close" aria-label="Close">✕</button>
+<div class="mono">Project information</div>
+<h2>A sense of touch for robots.</h2>
+<p>This is an interactive design concept for a modular tactile glove. The two-finger gripper is the proposed first prototype. The five-finger hand illustrates the longer-term vision.</p>
+<p>The orange layer represents flexible sensing material. The fitting animation is illustrative, and its geometry, sensing performance and control behavior have yet to be validated on physical hardware.</p>
+<p>Switch between hands, replay the fitting sequence, or drag the timeline to inspect each layer.</p>
+</dialog>
+<script>
+const $=id=>document.getElementById(id);
+const S=(d,fill,stroke='none',w=1,extra='')=>`<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${w}" ${extra}/>`;
+const R=(x,y,w,h,r,fill,stroke='none',sw=1,extra='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" ${extra}/>`;
+const C=(x,y,r,fill,stroke='none',sw=1,extra='')=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" ${extra}/>`;
+const grad=n=>`url(#${n})`;
+const bolt=(x,y,r=4)=>C(x,y,r+1.5,'#222829')+C(x,y,r,grad('bolt'))+S(`M${x-r*.6} ${y+r*.3}l${r*1.2} ${-r*.6}`,'none','#424846',1.3);
+const clamp=v=>Math.max(0,Math.min(1,v));
+const ease=v=>{v=clamp(v);return v*v*(3-2*v)};
+let kind='hand',p=0,playing=true,direction=1,last=0,tilt=0,labels=true,parts=[],duration=4600;
+let seq=0;
+function layer(shape,inner,top,bottom,start,end,width=80,center=0){
+ const key='part'+seq++;
+ parts.push({key,top,bottom,start,end});
+ return `<defs><clipPath id="${key}shape">${shape}</clipPath><clipPath id="${key}reveal"><rect id="${key}rect" x="-400" y="${top}" width="1100" height="0"/></clipPath></defs>
+ <g clip-path="url(#${key}shape)"><g clip-path="url(#${key}reveal)">${inner}</g>
+ <g id="${key}rim" opacity="0">${R(center-width/2,-5,width,10,4,grad('rim'),'#bc3f18',.7)}${R(center-width/2,-4,width,2,1,'#ffc19c')}</g></g>`;
+}
+function joint(y,w){
+return R(-w*.38,y-17,w*.76,34,10,grad('dark'))+R(-w*.39,y-10,w*.78,20,6,grad('ribs'))+R(-w*.51,y-9,w*.14,18,4,grad('metal'))+R(w*.37,y-9,w*.14,18,4,grad('metal'))+bolt(-w*.445,y,2.5)+bolt(w*.445,y,2.5);
+}
+function finger(x,y,length,w,a,idx){
+ let s=`<g transform="translate(${x} ${y}) rotate(${a})">`;
+ const l=length,tip=-l,j1=-l*.66,j2=-l*.35;
+ s+=R(-w*.32,-l+6,w*.64,l+9,15,grad('dark'));
+ for(const q of [j1,j2,0])s+=joint(q,w);
+ const zones=[[tip,j1-9],[j1+9,j2-9],[j2+9,-10]];
+ zones.forEach(([t,b],i)=>{
+ let h=b-t,ww=w*(i===0?.91:i===1?.96:1);
+ let path=i===0?`M${-ww/2} ${b-8}V${t+ww/2}Q${-ww/2} ${t} 0 ${t}Q${ww/2} ${t} ${ww/2} ${t+ww/2}V${b-8}Q${ww/2} ${b} ${ww/2-8} ${b}H${-ww/2+8}Q${-ww/2} ${b} ${-ww/2} ${b-8}Z`:`M${-ww/2+7} ${t}H${ww/2-7}Q${ww/2} ${t} ${ww/2} ${t+8}V${b-9}Q${ww/2} ${b} ${ww/2-9} ${b}H${-ww/2+9}Q${-ww/2} ${b} ${-ww/2} ${b-9}V${t+8}Q${-ww/2} ${t} ${-ww/2+7} ${t}Z`;
+ s+=S(path,grad('metal'),'#6f7776',1);
+ s+=R(-ww*.34,t+5,ww*.68,h-10,i===0?17:7,grad('white'),'#8d9794',.7);
+ s+=S(`M${-ww*.28} ${t+15}V${b-10}`,'none','#fff',1.5,'opacity=".75"');
+ if(i===0){
+ s+=R(-ww*.27,t+10,ww*.54,h-21,11,grad('dark'));
+ for(let k=0;k<5;k++)s+=R(-ww*.19,t+17+k*5,ww*.38,1.7,.8,'#7b8380');
+ }else{
+ s+=R(-ww*.11,t+10,ww*.22,Math.max(8,h-22),4,'#7c8582');
+ s+=R(-ww*.07,t+12,ww*.14,Math.max(5,h-26),3,'#323938');
+ }
+ s+=bolt(ww*.375,b-8,2.1);
+ });
+ let outline=`M${-w*.54} 14L${-w*.55} ${j2+9}Q${-w*.47} ${j2} ${-w*.54} ${j2-9}L${-w*.525} ${j1+10}Q${-w*.46} ${j1} ${-w*.51} ${j1-10}L${-w*.49} ${tip+w*.45}Q${-w*.49} ${tip-5} 0 ${tip-5}Q${w*.49} ${tip-5} ${w*.49} ${tip+w*.45}L${w*.51} ${j1-10}Q${w*.46} ${j1} ${w*.525} ${j1+10}L${w*.54} ${j2-9}Q${w*.47} ${j2} ${w*.55} ${j2+9}L${w*.54} 14Z`;
+ let skin=S(outline,grad('skin'),'#c84014',2)+S(outline,grad('mesh'));
+ zones.forEach(([t,b],i)=>{
+ const pw=w*(i===0?.67:.64);
+ skin+=R(-pw/2,t+4,pw,b-t-8,i===0?15:7,grad('pad'),'#ffb794',1.1)+R(-pw/2+2,t+6,pw-4,b-t-12,i===0?13:5,grad('cells'));
+ });
+ for(let q of [j1,j2]){
+ for(let n=-2;n<=2;n++)skin+=S(`M${-w*.46} ${q+n*3}Q0 ${q+n*3+5} ${w*.46} ${q+n*3}`,'none',n%2?'#ffb38d':'#a13111',1.1,'opacity=".8"');
+ }
+ skin+=S(`M${-w*.42} ${tip+26}L${-w*.45} -2`,'none','#ffdcc0',1.4,'opacity=".8"');
+ s+=layer(S(outline,'white'),skin,tip-8,16,[.075,0,.04,.12,.2][idx],[.56,.54,.56,.58,.68][idx],w*1.3);
+ return s+'</g>';
+}
+function wrist(x,y,w){
+let s=`<g transform="translate(${x} ${y})">`;
+s+=R(-w*.4,0,w*.8,104,12,grad('dark'));
+for(let i=0;i<5;i++)s+=R(-w*.42,12+i*10,w*.84,7,3,grad('metal'));
+s+=R(-w*.54,62,w*1.08,38,9,grad('metal'),'#565e5c');
+s+=R(-w*.55,70,w*1.1,10,3,grad('dark'));
+s+=R(-w*.45,97,w*.9,12,5,grad('dark'));
+for(let a of [-1,1])s+=bolt(a*w*.42,87,4);
+s+=R(-24,82,48,13,3,'#343b3a')+R(-15,87,17,3,1,'#ef6a36')+C(12,88,2,'#c6ceca');
+return s+'</g>';
+}
+function hand(){
+let s=wrist(337,525,151);
+s+=finger(246,310,228,52,-10,0);
+s+=finger(308,296,260,55,-3,1);
+s+=finger(373,303,237,51,6,2);
+s+=finger(431,328,183,46,15,3);
+s+=S('M221 302Q245 284 272 295L307 280L370 287L421 303Q459 307 463 355L457 435Q453 485 405 526L389 552H280L252 518L214 440Z',grad('dark'),'#242b2b',3);
+for(let i=0;i<4;i++){
+let x=247+i*60,y=[306,298,304,325][i];
+s+=C(x,y,24,grad('joint'),'#899290',2)+C(x,y,14,grad('metal'),'#131819',2)+bolt(x,y,6);
+s+=S(`M${x} ${y+20}L${x+(330-x)*.37} 436`,'none','#77807f',13,'stroke-linecap="round"');
+s+=S(`M${x} ${y+20}L${x+(330-x)*.37} 436`,'none','#303737',7,'stroke-linecap="round"');
+}
+s+=S('M224 341L257 333L273 369L285 433L317 511L304 540L263 509L230 454Z',grad('metal'),'#555d5b',1.3);
+s+=S('M417 344L450 353L444 430Q441 473 399 509L379 531L354 519L390 425Z',grad('metal'),'#646c69',1.3);
+s+=S('M265 340Q335 318 405 349L412 417L382 486L351 518H312L274 481L251 407Z',grad('white'),'#717a77',2);
+s+=S('M276 356L319 342L383 355L394 417L365 475L325 492L288 453L268 407Z',grad('dark'),'#555d5c',2);
+s+=S('M290 369L330 357L374 372L378 415L352 460L323 470L299 444L284 402Z',grad('metal'),'#161b1b',2);
+for(let i=0;i<6;i++)s+=R(304+i*1.8,380+i*10,55-i*3.7,5,2,'#424b49');
+for(let [x,y] of [[271,352],[397,358],[281,462],[370,484],[318,510],[344,510],[434,382],[420,452]])s+=bolt(x,y,4);
+s+=C(236,438,50,grad('joint'),'#111616',3)+C(236,438,40,grad('metal'),'#5c6662',2)+C(236,438,28,grad('dark'))+C(236,438,17,grad('bolt'))+bolt(236,438,8);
+s+=finger(229,429,173,57,-49,4);
+let palm='M214 294Q244 277 274 294Q302 268 338 287Q369 277 403 299Q449 290 462 329Q472 355 465 407L459 446Q451 483 417 518L400 550L398 586H267L263 550Q252 525 220 495L189 459L171 407L197 381L217 394Z';
+let glove=S(palm,grad('skin'),'#c24016',2.2)+S(palm,grad('mesh'));
+let pad='M264 332Q325 306 400 337L427 370L414 425L388 461L351 486L312 480L278 448L251 402L244 360Z';
+glove+=S(pad,grad('pad'),'#ffb28e',1.7)+S(pad,grad('cells'));
+let thumbPad='M208 395Q226 386 248 408L281 452L304 494L291 520Q270 515 247 491L211 457Q190 429 208 395Z';
+glove+=S(thumbPad,grad('pad'),'#ffb28e',1.6)+S(thumbPad,grad('cells'));
+let sidePad='M434 365Q453 381 445 415L436 452L399 499L374 512L363 492L395 462L421 415Z';
+glove+=S(sidePad,grad('pad'),'#ffb28e',1.6)+S(sidePad,grad('cells'));
+for(let i=0;i<4;i++){
+let x=245+i*61;
+glove+=S(`M${x} ${[304,296,305,324][i]}L${x} ${[318,313,324,340][i]}L${323+i*6} 514V553`,'none','#ffdeb3',1.5,'opacity=".52" stroke-dasharray="3 4"');
+}
+glove+=S('M220 387L230 338M448 344Q466 422 428 469L391 517L385 555','none','#ffcaab',2,'opacity=".7"');
+glove+=R(258,535,149,52,11,grad('rim'),'#ae3615',2)+R(259,538,147,46,9,grad('cuffLines'));
+glove+=R(288,546,89,31,7,'#262a29','#ffac82',1.3);
+glove+=`<text x="332" y="566" fill="#f7f5ec" font-size="12" font-family="Arial" font-weight="600" letter-spacing=".5" text-anchor="middle">VEYLMEK</text>`;
+s+=layer(S(palm,'white'),glove,270,590,.48,1,330,327);
+return s;
+}
+function gripper(){
+let s=wrist(320,520,173);
+s+=R(208,401,224,151,26,grad('dark'),'#171b1b',2);
+s+=R(221,415,198,120,15,grad('metal'),'#545d59',2);
+s+=R(238,432,164,86,11,grad('dark'));
+for(let i=0;i<8;i++)s+=R(255,444+i*8,130,4,2,'#646c6a');
+s+=R(180,367,280,67,12,grad('metal'),'#4e5655',2);
+s+=R(189,378,262,27,5,grad('dark'));
+s+=R(204,385,232,10,3,grad('ribs'));
+for(let x of [197,443])s+=bolt(x,416,4);
+for(let i=0;i<2;i++){
+let side=i===0?1:-1;
+s+=`<g transform="translate(${i===0?200:440} 0) scale(${side} 1)">`;
+s+=S('M-35 171Q-35 148-15 144H29L41 166V292L17 344L43 367V412H-44V355L-30 306Z',grad('metal'),'#4c5552',2);
+s+=S('M-22 163H16L24 178V277L6 315L-14 319L-21 277Z',grad('dark'),'#303735',2);
+s+=R(-14,180,25,97,7,grad('edge'));
+s+=R(-8,190,12,77,4,grad('metal'));
+s+=R(17,123,38,164,9,grad('dark'),'#1a1e1d',2);
+s+=R(36,132,20,146,5,grad('ribs'));
+s+=R(-29,341,66,66,12,grad('dark'));
+s+=C(3,373,24,grad('metal'),'#181e1c',2)+C(3,373,15,grad('joint'))+bolt(3,373,7);
+for(let q of [169,290,324])s+=bolt(-20,q,4);
+const outline='M-39 161Q-39 117-8 114H48Q63 114 63 131V279Q63 298 47 298H33L18 332H-32L-39 283Z';
+let sleeve=S(outline,grad('skin'),'#c13d12',2)+S(outline,grad('mesh'));
+sleeve+=R(14,123,45,164,10,grad('pad'),'#ffbc97',2)+R(19,128,36,154,7,grad('cells'));
+sleeve+=R(-29,137,32,141,9,grad('pad'),'#ffb491',1.2)+R(-25,142,24,131,6,grad('cells'));
+sleeve+=S('M-31 144Q-26 122-9 122H38','none','#ffceac',2);
+sleeve+=R(-38,296,79,27,5,grad('rim'),'#9e3110',1.4)+R(-37,299,76,21,4,grad('cuffLines'));
+sleeve+=R(-17,301,39,17,4,'#282b2a')+C(-7,309,3,'#ff6b31')+R(0,307,14,3,1,'#c4c8c2');
+s+=layer(S(outline,'white'),sleeve,110,335,i*.09,.89+i*.1,120,10);
+s+='</g>';
+}
+s+=R(270,461,100,35,6,'#262b2b','#8c9690',1);
+s+=`<text x="320" y="483" fill="#f4f5ed" font-family="Arial" font-size="12" letter-spacing="1.5" text-anchor="middle">VEYLMEK</text>`;
+for(let x of [232,408])for(let y of [443,518])s+=bolt(x,y,4);
+return s;
+}
+function callout(x,y,elbow,end,ty,text,right=false){
+return `<g>${S(`M${x} ${y}L${elbow} ${ty}H${end}`,'none','#898e84',.9)}${C(x,y,7,'#ff632421','#f57849',.8)}${C(x,y,3,'#ec5726','#fff6ec',1)}<text x="${end}" y="${ty-9}" text-anchor="${right?'end':'start'}">${text}</text></g>`;
+}
+function render(){
+ parts=[];seq=0;
+ $('assembly').innerHTML=`<g filter="url(#shadow)">${kind==='hand'?hand():gripper()}</g>`;
+ for(let k of parts){k.rect=$(k.key+'rect');k.rim=$(k.key+'rim')}
+ $('modelNo').textContent=kind==='hand'?'01':'02';
+ $('modelName').textContent=kind==='hand'?'Dexterous hand':'Parallel gripper';
+ $('handBtn').setAttribute('aria-pressed',kind==='hand');
+ $('gripBtn').setAttribute('aria-pressed',kind==='gripper');
+ $('labels').innerHTML=kind==='hand'?callout(406,127,486,611,103,'SENSOR ARRAY',true)+callout(239,446,159,20,498,'PALM LAYER')+callout(390,560,477,610,536,'FLEX CUFF',true):callout(248,180,151,32,114,'TACTILE PAD')+callout(452,298,510,616,254,'SLEEVE',true)+callout(352,478,481,610,503,'ACTUATOR',true);
+ tilt=0;applyTilt();update();
+}
+function applyTilt(){
+ const angle=(kind==='hand'?5:0)+tilt;
+ $('assembly').setAttribute('transform',`rotate(${angle} 320 350)`);
+ $('labels').style.opacity=labels&&Math.abs(tilt)<3&&p>.6?1:0;
+}
+function update(){
+ for(let k of parts){
+ let f=ease((p-k.start)/(k.end-k.start));
+ let h=(k.bottom-k.top)*f;
+ k.rect.setAttribute('height',Math.max(0,h));
+ k.rim.setAttribute('transform',`translate(0 ${k.top+h})`);
+ k.rim.setAttribute('opacity',f>.001&&f<.997?1:0);
+ }
+ $('progress').value=Math.round(p*1000);
+ $('progress').style.setProperty('--pct',p*100+'%');
+ $('percent').textContent=Math.round(p*100)+'%';
+ $('labels').style.opacity=labels&&Math.abs(tilt)<3&&p>.6?1:0;
+ $('fitText').textContent=p<=.001&&!playing?'Fit glove':'Replay fitting';
+}
+function playIcon(){
+ $('play').innerHTML=playing?'<svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor"><rect x="3" y="2" width="3.5" height="12" rx=".7"/><rect x="9.5" y="2" width="3.5" height="12" rx=".7"/></svg>':'<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2L14 8L4 14Z"/></svg>';
+ $('play').setAttribute('aria-label',playing?'Pause fitting':'Play fitting');
+}
+function animate(t){
+ if(!last)last=t;
+ const dt=Math.min(t-last,65);last=t;
+ if(playing){
+ p=clamp(p+direction*dt/(direction===1?duration:2500));
+ if((direction===1&&p>=1)||(direction===-1&&p<=0)){playing=false;playIcon()}
+ update();
+ }
+ requestAnimationFrame(animate);
+}
+function replay(){p=0;direction=1;playing=true;last=0;playIcon();update()}
+function choose(k){
+ if(k===kind){replay();return}
+ kind=k;duration=k==='hand'?4600:3200;
+ p=0;render();replay();
+}
+$('handBtn').onclick=()=>choose('hand');
+$('gripBtn').onclick=()=>choose('gripper');
+$('fit').onclick=replay;
+$('remove').onclick=()=>{direction=-1;playing=p>0;last=0;playIcon();update()};
+$('play').onclick=()=>{
+ if(!playing&&p>=1){replay();return}
+ if(!playing&&p<=0)direction=1;
+ playing=!playing;last=0;playIcon();update();
+};
+$('progress').oninput=e=>{playing=false;direction=1;p=+e.target.value/1000;playIcon();update()};
+$('labelToggle').onclick=()=>{
+ labels=!labels;
+ $('labelToggle').classList.toggle('active',labels);
+ $('labelToggle').setAttribute('aria-pressed',labels);
+ if(labels&&Math.abs(tilt)>=3)tilt=0;
+ applyTilt();
+};
+$('reset').onclick=()=>{tilt=0;applyTilt()};
+let drag=null;
+$('model').addEventListener('pointerdown',e=>{
+ drag={x:e.clientX,start:tilt};$('model').setPointerCapture(e.pointerId);
+});
+$('model').addEventListener('pointermove',e=>{
+ if(!drag)return;
+ tilt=Math.max(-32,Math.min(32,drag.start+(e.clientX-drag.x)*.22));applyTilt();
+});
+for(let ev of ['pointerup','pointercancel','lostpointercapture'])$('model').addEventListener(ev,()=>{drag=null});
+$('how').onclick=()=>$('technical').scrollIntoView({behavior:'smooth'});
+$('about').onclick=()=>$('details').showModal();
+$('close').onclick=()=>$('details').close();
+$('details').onclick=e=>{if(e.target===$('details'))$('details').close()};
+if(matchMedia('(prefers-reduced-motion: reduce)').matches){playing=false;p=1}
+render();playIcon();requestAnimationFrame(animate);
+</script>
+</body>
+</html>
